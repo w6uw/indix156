@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>صيرفة سكون - حاسبة العملات الرقمية</title>
+    <!-- أيقونة الموقع -->
+    <link rel="icon" href="https://i.top4top.io/p_3699bcbqi1.jpg" type="image/jpeg">
+    <!-- خطوط جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- مكتبة html2canvas لالتقاط الصور -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Cairo', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #0b1a2e 0%, #1a2f42 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            color: #e0f2fe;
+        }
+        .container {
+            max-width: 750px;
+            width: 100%;
+            background: rgba(10, 25, 40, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid #2a4a6e;
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+            padding: 25px;
+            transition: 0.3s;
+        }
+        .header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            border-bottom: 1px solid #2e4b6b;
+            padding-bottom: 15px;
+        }
+        .logo-img {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.5);
+            border: 2px solid #4e7ca1;
+        }
+        .title {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #c0e0ff, #8fcbff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 2px 5px rgba(0,150,255,0.3);
+        }
+        .sub {
+            font-size: 1rem;
+            color: #a0c0da;
+        }
+
+        /* شاشة الاشتراك الإجباري */
+        .subscribe-overlay {
+            background: #102433;
+            border-radius: 32px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid #2f5577;
+            box-shadow: inset 0 0 15px #00000040;
+        }
+        .sub-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #ffdd9e;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .channel-box {
+            background: #0c1c2c;
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #355e82;
+        }
+        .channel-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: #15304a;
+            padding: 15px 20px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            box-shadow: 0 5px 0 #0a1a28;
+        }
+        .channel-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #cce6ff;
+            direction: ltr;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .channel-name span {
+            background: #1e3f5c;
+            padding: 5px 12px;
+            border-radius: 30px;
+            font-size: 0.9rem;
+            color: #b3d9ff;
+        }
+        .btn-subscribe {
+            background: #0088cc;
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #005f8b;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .btn-subscribe:hover {
+            background: #0099ee;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #005f8b;
+        }
+        .btn-subscribe:active {
+            transform: translateY(3px);
+            box-shadow: 0 2px 0 #005f8b;
+        }
+        .btn-verify {
+            background: #3a5f7c;
+            color: #b0d4ff;
+            border: none;
+            padding: 12px 40px;
+            border-radius: 60px;
+            font-weight: 700;
+            font-size: 1.3rem;
+            width: 100%;
+            cursor: not-allowed;
+            opacity: 0.7;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #1f3a50;
+            margin-top: 10px;
+        }
+        .btn-verify.active {
+            background: #28a745;
+            color: white;
+            cursor: pointer;
+            opacity: 1;
+            box-shadow: 0 5px 0 #166b2b;
+        }
+        .btn-verify.active:hover {
+            background: #2fc155;
+            transform: translateY(-2px);
+            box-shadow: 0 7px 0 #166b2b;
+        }
+        .wait-text {
+            color: #aad0f5;
+            font-size: 0.9rem;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        /* محتوى الآلة الحاسبة (مخفياً في البداية) */
+        .calculator-content {
+            display: none;
+        }
+        .calculator-content.show {
+            display: block;
+        }
+        .input-section {
+            background: #0d1f30;
+            border-radius: 40px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid #2d5477;
+        }
+        .amount-input {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .amount-input label {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #c2e1ff;
+        }
+        .amount-input input {
+            flex: 2;
+            min-width: 150px;
+            background: #1c354b;
+            border: 1px solid #3e6a91;
+            border-radius: 50px;
+            padding: 14px 20px;
+            font-size: 1.2rem;
+            color: white;
+            font-weight: 600;
+            outline: none;
+        }
+        .amount-input input:focus {
+            border-color: #70b8ff;
+            box-shadow: 0 0 0 3px #1e4f7a;
+        }
+        .currency-select {
+            flex: 1;
+            min-width: 130px;
+            background: #1c354b;
+            border: 1px solid #3e6a91;
+            border-radius: 50px;
+            padding: 14px 20px;
+            font-size: 1.1rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .convert-btn {
+            background: #ffaa33;
+            color: #1a2a3a;
+            border: none;
+            border-radius: 60px;
+            padding: 15px 30px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 7px 0 #b27315;
+            margin-top: 15px;
+        }
+        .convert-btn:hover {
+            background: #ffb952;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #b27315;
+        }
+        .convert-btn:active {
+            transform: translateY(4px);
+            box-shadow: 0 3px 0 #b27315;
+        }
+
+        /* نتائج التحويل */
+        .results-box {
+            background: #0c1f2e;
+            border-radius: 30px;
+            padding: 20px;
+            border: 1px solid #34638a;
+            margin-bottom: 20px;
+            box-shadow: inset 0 0 10px #00000050;
+        }
+        .result-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 15px;
+            border-bottom: 1px dashed #2a4b6b;
+            font-size: 1.2rem;
+        }
+        .result-item:last-child {
+            border-bottom: none;
+        }
+        .currency-icon {
+            font-size: 1.5rem;
+            margin-left: 10px;
+        }
+        .currency-value {
+            font-weight: 700;
+            color: #f5e56b;
+            background: #1d3a53;
+            padding: 4px 12px;
+            border-radius: 40px;
+            letter-spacing: 1px;
+        }
+        .ton-price-note {
+            text-align: left;
+            font-size: 0.9rem;
+            color: #90b9db;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px solid #2d5470;
+        }
+
+        /* أزرار المشاركة والتحميل */
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin: 25px 0 10px;
+        }
+        .btn-share, .btn-download {
+            flex: 1;
+            min-width: 150px;
+            background: #253f59;
+            border: none;
+            border-radius: 60px;
+            padding: 14px 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 0 #142b3d;
+        }
+        .btn-share {
+            background: #2b5270;
+        }
+        .btn-download {
+            background: #385d3a;
+        }
+        .btn-share:hover, .btn-download:hover {
+            transform: translateY(-3px);
+            filter: brightness(1.2);
+            box-shadow: 0 8px 0 #142b3d;
+        }
+
+        /* صورة المشاركة المخفية (للالتقاط) */
+        #share-image-container {
+            position: fixed;
+            top: -1000px;
+            left: -1000px;
+            width: 600px;
+            background: linear-gradient(145deg, #0b263b, #12344d);
+            border-radius: 40px;
+            padding: 25px;
+            border: 3px solid #5f9acf;
+            box-shadow: 0 30px 50px black;
+            color: white;
+            z-index: -1;
+            direction: rtl;
+        }
+        .share-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        .share-header img {
+            width: 60px;
+            height: 60px;
+            border-radius: 20px;
+            border: 2px solid gold;
+        }
+        .share-title {
+            font-size: 2rem;
+            font-weight: bold;
+            background: linear-gradient(135deg, #ffe6a6, #ffc964);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        .share-results {
+            background: #0e283e;
+            border-radius: 30px;
+            padding: 20px;
+            margin: 15px 0;
+        }
+        .share-footer {
+            text-align: center;
+            font-size: 1.5rem;
+            color: #ffdb9f;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- الهيدر -->
+    <div class="header">
+        <img src="https://i.top4top.io/p_3699bcbqi1.jpg" alt="شعار صيرفة سكون" class="logo-img">
+        <div>
+            <div class="title">صيرفة سكون</div>
+            <div class="sub">تحويل العملات والرصيد الرقمي</div>
+        </div>
+    </div>
+
+    <!-- قسم الاشتراك الإجباري في التيليجرام (محدث 3 قنوات) -->
+    <div id="subscribeSection" class="subscribe-overlay">
+        <div class="sub-title">🔔 اشتراك إجباري في القنوات</div>
+        <div class="channel-box">
+            <div class="channel-item">
+                <div class="channel-name">🔹 <span>@cc1ee1</span></div>
+                <button class="btn-subscribe" id="subBtn1" data-channel="cc1ee1">📱 اشتراك</button>
+            </div>
+            <div class="channel-item">
+                <div class="channel-name">🔸 <span>@S7K7UN</span></div>
+                <button class="btn-subscribe" id="subBtn2" data-channel="S7K7UN">📱 اشتراك</button>
+            </div>
+            <!-- القناة الثالثة المضافة -->
+            <div class="channel-item">
+                <div class="channel-name">🔹 <span>@BG_2C</span></div>
+                <button class="btn-subscribe" id="subBtn3" data-channel="BG_2C">📱 اشتراك</button>
+            </div>
+            <button class="btn-verify" id="verifyBtn" disabled>🔓 تحقق من الاشتراك</button>
+            <div id="waitMessage" class="wait-text"></div>
+        </div>
+    </div>
+
+    <!-- محتوى الحاسبة (مخفي حتى التحقق) -->
+    <div id="calculatorSection" class="calculator-content">
+        <div class="input-section">
+            <div class="amount-input">
+                <label>💰 المبلغ:</label>
+                <input type="number" id="amount" value="1" step="0.01" min="0">
+                <select id="currencyFrom" class="currency-select">
+                    <option value="TON">تون (TON)</option>
+                    <option value="USD">دولار (USD)</option>
+                    <option value="EUR">يورو (EUR)</option>
+                    <option value="GBP">جنيه (GBP)</option>
+                    <option value="CAD">دولار كندي (CAD)</option>
+                    <option value="AUD">دولار أسترالي (AUD)</option>
+                    <option value="JPY">ين ياباني (JPY)</option>
+                    <option value="TRY">ليرة تركية (TRY)</option>
+                    <option value="IQD">ماستر (IQD)</option>
+                    <option value="ASIA">آسيا (ASIA)</option>
+                    <option value="STAR">نجوم (STAR)</option>
+                </select>
+            </div>
+            <button class="convert-btn" id="convertBtn">🔄 تحويل</button>
+        </div>
+
+        <!-- نتائج التحويل -->
+        <div class="results-box" id="resultsBox">
+            <!-- تملأ بواسطة JS -->
+        </div>
+
+        <!-- أزرار المشاركة والتحميل -->
+        <div class="action-buttons">
+            <button class="btn-share" id="shareBtn">📤 مشاركة كصورة</button>
+            <button class="btn-download" id="downloadBtn">💾 تحميل الصورة</button>
+        </div>
+        <div style="text-align: center; color: #7fa9cc; margin-top: 10px;">🤍 شكراً لاستخدامكم صيرفة سكون</div>
+    </div>
+</div>
+
+<!-- حاوية صورة المشاركة المخفية -->
+<div id="share-image-container"></div>
+
+<script>
+    (function() {
+        // ---------- الأسعار الثابتة (قابلة للتعديل) ----------
+        const RATES = {
+            TON_USD: 1.458,
+            USD_IQD: 1500,      // 1 دولار = 1500 دينار عراقي (ماستر)
+            USD_ASIA: 1.667,     // 1 دولار = 1.667 آسيا (مقرب)
+            USD_STAR: 68.587,    // 1 دولار = 68.587 نجمه (1/0.01458)
+            USD_EUR: 1.05,       // 1 يورو = 1.05 دولار (سعر تقريبي)
+            USD_GBP: 1.26,       // 1 جنيه = 1.26 دولار
+            USD_CAD: 1.43,       // 1 دولار كندي = 1.43 دولار أمريكي
+            USD_AUD: 1.57,       // 1 دولار أسترالي = 1.57 دولار
+            USD_JPY: 150,        // 1 دولار = 150 ين
+            USD_TRY: 547         // 1 دولار = 547 ليرة تركية
+        };
+
+        // دوال التحويل إلى الدولار ثم إلى باقي العملات
+        function convertFromTON(amount) {
+            let usd = amount * RATES.TON_USD;
+            return {
+                TON: amount,
+                USD: usd,
+                IQD: usd * RATES.USD_IQD,
+                ASIA: usd * RATES.USD_ASIA,
+                STAR: usd * RATES.USD_STAR,
+                EUR: usd / RATES.USD_EUR,
+                GBP: usd / RATES.USD_GBP,
+                CAD: usd / RATES.USD_CAD,
+                AUD: usd / RATES.USD_AUD,
+                JPY: usd * RATES.USD_JPY,
+                TRY: usd * RATES.USD_TRY
+            };
+        }
+
+        function convertFromUSD(amount) {
+            let usd = amount;
+            return {
+                TON: usd / RATES.TON_USD,
+                USD: usd,
+                IQD: usd * RATES.USD_IQD,
+                ASIA: usd * RATES.USD_ASIA,
+                STAR: usd * RATES.USD_STAR,
+                EUR: usd / RATES.USD_EUR,
+                GBP: usd / RATES.USD_GBP,
+                CAD: usd / RATES.USD_CAD,
+                AUD: usd / RATES.USD_AUD,
+                JPY: usd * RATES.USD_JPY,
+                TRY: usd * RATES.USD_TRY
+            };
+        }
+
+        function convertFromIQD(amount) {
+            let usd = amount / RATES.USD_IQD;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromASIA(amount) {
+            let usd = amount / RATES.USD_ASIA;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromSTAR(amount) {
+            let usd = amount / RATES.USD_STAR;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromEUR(amount) {
+            let usd = amount * RATES.USD_EUR;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromGBP(amount) {
+            let usd = amount * RATES.USD_GBP;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromCAD(amount) {
+            let usd = amount * RATES.USD_CAD;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromAUD(amount) {
+            let usd = amount * RATES.USD_AUD;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromJPY(amount) {
+            let usd = amount / RATES.USD_JPY;
+            return convertFromUSD(usd);
+        }
+
+        function convertFromTRY(amount) {
+            let usd = amount / RATES.USD_TRY;
+            return convertFromUSD(usd);
+        }
+
+        // وظيفة التحويل حسب العملة المختارة
+        function convert(amount, fromCurrency) {
+            switch(fromCurrency) {
+                case 'TON': return convertFromTON(amount);
+                case 'USD': return convertFromUSD(amount);
+                case 'IQD': return convertFromIQD(amount);
+                case 'ASIA': return convertFromASIA(amount);
+                case 'STAR': return convertFromSTAR(amount);
+                case 'EUR': return convertFromEUR(amount);
+                case 'GBP': return convertFromGBP(amount);
+                case 'CAD': return convertFromCAD(amount);
+                case 'AUD': return convertFromAUD(amount);
+                case 'JPY': return convertFromJPY(amount);
+                case 'TRY': return convertFromTRY(amount);
+                default: return convertFromUSD(amount);
+            }
+        }
+
+        // عرض النتائج في الـ HTML
+        function displayResults(amount, fromCurrency, results) {
+            let html = `<div style="font-size:1.3rem; margin-bottom:15px;">⌯ نتائج التحويل لـ (${amount} ${fromCurrency})</div>`;
+            html += `<div class="result-item"><span>💲 دولار:</span> <span class="currency-value">${results.USD.toFixed(3)} $</span></div>`;
+            html += `<div class="result-item"><span>💎 تون:</span> <span class="currency-value">${results.TON.toFixed(4)}</span></div>`;
+            html += `<div class="result-item"><span>⭐ نجوم:</span> <span class="currency-value">${Math.round(results.STAR)}</span></div>`;
+            html += `<div class="result-item"><span>💳 ماستر:</span> <span class="currency-value">${Math.round(results.IQD).toLocaleString()} د.ع</span></div>`;
+            html += `<div class="result-item"><span>📲 آسيا:</span> <span class="currency-value">${results.ASIA.toFixed(3)} رصيد</span></div>`;
+            html += `<div class="result-item"><span>💶 يورو:</span> <span class="currency-value">${results.EUR.toFixed(2)} €</span></div>`;
+            html += `<div class="result-item"><span>🇬🇧 جنيه:</span> <span class="currency-value">${results.GBP.toFixed(2)} £</span></div>`;
+            html += `<div class="result-item"><span>🇨🇦 دولار كندي:</span> <span class="currency-value">${results.CAD.toFixed(2)} C$</span></div>`;
+            html += `<div class="result-item"><span>🇦🇺 دولار أسترالي:</span> <span class="currency-value">${results.AUD.toFixed(2)} A$</span></div>`;
+            html += `<div class="result-item"><span>🇯🇵 ين ياباني:</span> <span class="currency-value">${Math.round(results.JPY)} ¥</span></div>`;
+            html += `<div class="result-item"><span>🇹🇷 ليرة تركية:</span> <span class="currency-value">${Math.round(results.TRY)} ₺</span></div>`;
+            html += `<div class="ton-price-note">📈 سعر TON الآن: ${RATES.TON_USD} $</div>`;
+            document.getElementById('resultsBox').innerHTML = html;
+        }
+
+        // تحديث النتائج عند الضغط على زر التحويل
+        document.getElementById('convertBtn').addEventListener('click', function() {
+            let amount = parseFloat(document.getElementById('amount').value);
+            if (isNaN(amount) || amount < 0) amount = 0;
+            let from = document.getElementById('currencyFrom').value;
+            let results = convert(amount, from);
+            displayResults(amount, from, results);
+        });
+
+        // تحميل أولي (1 TON)
+        window.addEventListener('load', function() {
+            let results = convertFromTON(1);
+            displayResults(1, 'TON', results);
+        });
+
+        // ---------- منطق الاشتراك في التيليجرام (محدث لـ 3 قنوات) ----------
+        let sub1Clicked = false, sub2Clicked = false, sub3Clicked = false;
+        const subBtn1 = document.getElementById('subBtn1');
+        const subBtn2 = document.getElementById('subBtn2');
+        const subBtn3 = document.getElementById('subBtn3');
+        const verifyBtn = document.getElementById('verifyBtn');
+        const waitMsg = document.getElementById('waitMessage');
+        const subscribeSection = document.getElementById('subscribeSection');
+        const calculatorSection = document.getElementById('calculatorSection');
+        let timer;
+
+        function allSubscribed() {
+            return sub1Clicked && sub2Clicked && sub3Clicked;
+        }
+
+        function enableVerifyAfterDelay() {
+            clearTimeout(timer);
+            waitMsg.innerText = '✅ تم فتح الروابط، انتظر 3 ثوانٍ لتفعيل التحقق...';
+            timer = setTimeout(() => {
+                if (allSubscribed()) {
+                    verifyBtn.disabled = false;
+                    verifyBtn.classList.add('active');
+                    waitMsg.innerText = '🟢 يمكنك الآن الضغط على تحقق لإلغاء الاشتراك الإجباري.';
+                } else {
+                    waitMsg.innerText = '⚠️ يجب الاشتراك في جميع القنوات أولاً.';
+                }
+            }, 3000);
+        }
+
+        subBtn1.addEventListener('click', function() {
+            window.open('https://t.me/cc1ee1', '_blank');
+            sub1Clicked = true;
+            enableVerifyAfterDelay();
+        });
+        subBtn2.addEventListener('click', function() {
+            window.open('https://t.me/S7K7UN', '_blank');
+            sub2Clicked = true;
+            enableVerifyAfterDelay();
+        });
+        subBtn3.addEventListener('click', function() {
+            window.open('https://t.me/BG_2C', '_blank');
+            sub3Clicked = true;
+            enableVerifyAfterDelay();
+        });
+
+        verifyBtn.addEventListener('click', function() {
+            if (!verifyBtn.disabled && allSubscribed()) {
+                // إخفاء الاشتراك وإظهار الحاسبة
+                subscribeSection.style.display = 'none';
+                calculatorSection.classList.add('show');
+            } else {
+                alert('يرجى الاشتراك في جميع القنوات والانتظار 3 ثوانٍ.');
+            }
+        });
+
+        // إذا تم التحقق مسبقاً نعرض المحتوى (يمكن للمستخدم المتكرر)
+        // لكن لأول مرة نخفي الحاسبة ونظهر الاشتراك
+        calculatorSection.classList.remove('show');
+        subscribeSection.style.display = 'block';
+
+        // ---------- مشاركة الصورة (باستخدام html2canvas) ----------
+        function createShareImageContainer(results, amount, fromCurrency) {
+            const container = document.getElementById('share-image-container');
+            const logoUrl = 'https://i.top4top.io/p_3699bcbqi1.jpg';
+            let html = `
+                <div class="share-header">
+                    <img src="${logoUrl}" alt="شعار">
+                    <div class="share-title">صيرفة سكون</div>
+                </div>
+                <div style="font-size:1.5rem; margin:10px 0;">⌯ نتائج التحويل (${amount} ${fromCurrency})</div>
+                <div class="share-results">
+            `;
+            html += `<div>💲 دولار: ${results.USD.toFixed(3)} $</div>`;
+            html += `<div>💎 تون: ${results.TON.toFixed(4)}</div>`;
+            html += `<div>⭐ نجوم: ${Math.round(results.STAR)}</div>`;
+            html += `<div>💳 ماستر: ${Math.round(results.IQD).toLocaleString()} د.ع</div>`;
+            html += `<div>📲 آسيا: ${results.ASIA.toFixed(3)}</div>`;
+            html += `<div>💶 يورو: ${results.EUR.toFixed(2)} €</div>`;
+            html += `<div>🇬🇧 جنيه: ${results.GBP.toFixed(2)} £</div>`;
+            html += `<div>🇨🇦 دولار كندي: ${results.CAD.toFixed(2)} C$</div>`;
+            html += `<div>🇦🇺 دولار أسترالي: ${results.AUD.toFixed(2)} A$</div>`;
+            html += `<div>🇯🇵 ين ياباني: ${Math.round(results.JPY)} ¥</div>`;
+            html += `<div>🇹🇷 ليرة تركية: ${Math.round(results.TRY)} ₺</div>`;
+            html += `</div><div class="share-footer">🤍 شكراً لاستخدامكم صيرفة سكون</div>`;
+            container.innerHTML = html;
+            return container;
+        }
+
+        function downloadImage(canvas) {
+            const link = document.createElement('a');
+            link.download = 'sarfah-sakon.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        }
+
+        async function shareImage(canvas) {
+            const blob = await new Promise(resolve => canvas.toBlob(resolve));
+            const file = new File([blob], 'sarfah-sakon.png', { type: 'image/png' });
+            if (navigator.share && navigator.canShare({ files: [file] })) {
+                navigator.share({
+                    title: 'نتائج الصيرفة',
+                    text: 'نتائج تحويل العملات من صيرفة سكون',
+                    files: [file]
+                }).catch(err => console.log(err));
+            } else {
+                alert('المشاركة غير مدعومة، سيتم التحميل بدلاً من ذلك');
+                downloadImage(canvas);
+            }
+        }
+
+        document.getElementById('shareBtn').addEventListener('click', function() {
+            let amount = parseFloat(document.getElementById('amount').value) || 1;
+            let from = document.getElementById('currencyFrom').value;
+            let results = convert(amount, from);
+            let container = createShareImageContainer(results, amount, from);
+            html2canvas(container, { scale: 2, backgroundColor: '#0b263b' }).then(canvas => {
+                shareImage(canvas);
+            }).catch(err => alert('حدث خطأ في إنشاء الصورة'));
+        });
+
+        document.getElementById('downloadBtn').addEventListener('click', function() {
+            let amount = parseFloat(document.getElementById('amount').value) || 1;
+            let from = document.getElementById('currencyFrom').value;
+            let results = convert(amount, from);
+            let container = createShareImageContainer(results, amount, from);
+            html2canvas(container, { scale: 2, backgroundColor: '#0b263b' }).then(canvas => {
+                downloadImage(canvas);
+            }).catch(err => alert('حدث خطأ في إنشاء الصورة'));
+        });
+
+    })();
+</script>
+</body>
+</html>
